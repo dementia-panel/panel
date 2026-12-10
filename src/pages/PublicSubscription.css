@@ -32,6 +32,37 @@
 .subscription-brand > span:last-child {
   overflow-wrap: anywhere;
 }
+.subscription-brand-skeleton {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  height: 36px;
+}
+.subscription-brand-skeleton i {
+  display: block;
+  background: #232328;
+  animation: subscription-brand-pulse 1.8s ease-in-out infinite;
+}
+.subscription-brand-skeleton i:first-child {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+}
+.subscription-brand-skeleton i:last-child {
+  width: 110px;
+  height: 17px;
+  border-radius: 6px;
+}
+@keyframes subscription-brand-pulse {
+  50% {
+    opacity: 0.48;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .subscription-brand-skeleton i {
+    animation: none;
+  }
+}
 .subscription-brand-mark {
   display: grid;
   flex: 0 0 auto;

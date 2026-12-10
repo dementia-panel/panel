@@ -308,7 +308,14 @@ export default function PublicSubscription() {
   return (
     <div className="subscription-site">
       <header className="subscription-site-header">
-        <SubscriptionBrand branding={branding} />
+        {manifest || failure ? (
+          <SubscriptionBrand branding={branding} />
+        ) : (
+          <span className="subscription-brand-skeleton" aria-hidden="true">
+            <i />
+            <i />
+          </span>
+        )}
         <div className="subscription-languages" role="group" aria-label={t('Язык интерфейса')}>
           <button
             type="button"

@@ -799,6 +799,34 @@ test('switches subscription devices without keeping another device key visible',
   ).toContain('?device_id=laptop')
 })
 
+test('waits for subscription branding before showing the header', async () => {
+  signedIn = false
+  let resolveManifest: ((response: Response) => void) | undefined
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(
+      () =>
+        new Promise<Response>((resolve) => {
+          resolveManifest = resolve
+        }),
+    ),
+  )
+  window.history.replaceState({}, '', '/s/brand-loading')
+  render(<App />)
+  expect(document.querySelector('.subscription-brand')).toBeNull()
+  await act(async () => {
+    resolveManifest?.(
+      Response.json({
+        name: 'Private access',
+        locations: [],
+        branding: { name: 'Custom VPN', logo: 'data:image/png;base64,AA==' },
+      }),
+    )
+  })
+  expect(await screen.findByText('Custom VPN')).toBeTruthy()
+  expect(screen.queryByText('dementia')).toBeNull()
+})
+
 test('opens the selected app directly in the mobile platform store', () => {
   expect(applicationDownloadURL('vpn', 'iPhone', 1)).toBe(
     'https://apps.apple.com/app/amneziavpn/id1600529900',

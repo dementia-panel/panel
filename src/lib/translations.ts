@@ -251,10 +251,10 @@ export const english: Record<string, string> = {
   'IP и порт ноды': 'Node IP and port',
   'Новый IP-адрес': 'New IP address',
   'Изменение адреса и порта запущено': 'IP and port change started',
-  'Новый IP уже должен быть назначен этой машине. Панель подключится к нему по SSH и при смене VPN-порта перенастроит контейнер. Ключи сохранятся; подключение может кратко прерваться. Откройте новый UDP-порт в файрволе.':
-    'The new IP must already belong to this machine. The panel will connect to it over SSH and reconfigure the container if the VPN port changes. Keys remain the same; the connection may briefly drop. Open the new UDP port in the firewall.',
-  'Если прежний профиль содержит IP или порт, после изменения его нужно повторно импортировать. Для будущих смен IP задайте домен в публичном адресе VPN.':
-    'If an existing profile contains the old IP or port, import it again after the change. To allow future IP changes, set a domain as the public VPN endpoint.',
+  'Новый IP уже должен быть назначен этой машине. Панель подключится к нему по SSH. При смене IP или VPN-порта клиентские ключи будут перевыпущены, а старые отключены после синхронизации ноды. Откройте новый UDP-порт в файрволе.':
+    'The new IP must already belong to this machine. The panel will connect to it over SSH. Changing the IP or VPN port rotates client keys; old keys stop working after node synchronization. Open the new UDP port in the firewall.',
+  'После смены IP или VPN-порта пользователям потребуется импортировать новые ключи со страницы подписки. При изменении только SSH-порта ключи сохранятся.':
+    'After changing the IP or VPN port, users must import new keys from the subscription page. Changing only the SSH port keeps client keys.',
   'Перезапустить ': 'Restart ',
   'VPN-соединения могут прерваться. Команда выполнится после связи с агентом.':
     'VPN connections may be interrupted. The command will run when the agent connects.',
