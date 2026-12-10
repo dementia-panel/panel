@@ -277,6 +277,11 @@ export const english: Record<string, string> = {
   'Например, Frankfurt 01': 'For example, Frankfurt 01',
   'Адрес, который получат VPN-клиенты. Очистите оба поля, чтобы использовать IP и порт ноды.':
     "The endpoint used by VPN clients. Clear both fields to use the node's IP address and VPN port.",
+  'Перевыпустить ключи для всех устройств': 'Reissue keys for all devices',
+  'При смене публичного адреса ключи обновятся автоматически. Отметьте этот пункт, если адрес уже изменён, а страница подписки всё ещё показывает использованные ключи.':
+    'Keys are reissued automatically when the public endpoint changes. Select this if you already changed the address but the subscription page still shows used keys.',
+  'После перевыпуска старые ключи перестанут работать при синхронизации ноды. Пользователям потребуется импортировать новые ключи.':
+    'After reissue, old keys stop working when the node synchronizes. Users will need to import the new keys.',
   'Домен или IP': 'Domain or IP address',
   Порт: 'Port',
   'IP-адрес': 'IP address',

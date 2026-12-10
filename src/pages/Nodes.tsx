@@ -427,6 +427,7 @@ export default function NodesPage() {
                   {
                     host: value('host') || null,
                     port: value('port') ? Number(value('port')) : null,
+                    reissue_keys: form.get('reissue_keys') === 'on',
                   },
                   'PUT',
                 )
@@ -573,6 +574,20 @@ export default function NodesPage() {
                     defaultValue={modal.node?.endpoint_port || ''}
                   />
                 </Field>
+                <label className="check-field">
+                  <input name="reissue_keys" type="checkbox" />
+                  {t('Перевыпустить ключи для всех устройств')}
+                </label>
+                <p className="muted">
+                  {t(
+                    'При смене публичного адреса ключи обновятся автоматически. Отметьте этот пункт, если адрес уже изменён, а страница подписки всё ещё показывает использованные ключи.',
+                  )}
+                </p>
+                <div className="notice">
+                  {t(
+                    'После перевыпуска старые ключи перестанут работать при синхронизации ноды. Пользователям потребуется импортировать новые ключи.',
+                  )}
+                </div>
               </>
             )}
             {modal.mode === 'edit' && (

@@ -177,6 +177,8 @@ beforeEach(() => {
         return respond({ ...body, id: 'node-2' }, 202)
       if (path === '/api/admin/nodes/node-1' && method === 'PATCH')
         return respond({ enabled: body.enabled })
+      if (path === '/api/admin/nodes/node-1/endpoint' && method === 'PUT')
+        return respond({ id: 'node-1', endpoint_host: body.host, endpoint_port: body.port })
       if (path === '/api/admin/nodes/node-1' && method === 'DELETE') {
         nodeRemoved = true
         return respond(undefined, 204)
@@ -963,6 +965,23 @@ test('shows one synchronization state instead of cumulative node revisions', asy
   render(<App />)
   await screen.findByText('Frankfurt')
   expect(screen.getByText('0/1')).not.toBeNull()
+})
+test('allows reissuing used keys after a public endpoint was already changed', async () => {
+  const user = userEvent.setup()
+  window.history.replaceState({}, '', '/nodes')
+  render(<App />)
+  await user.click(await screen.findByRole('button', { name: 'Публичный адрес' }))
+  const reissue = screen.getByRole('checkbox', { name: 'Перевыпустить ключи для всех устройств' })
+  await user.type(screen.getByLabelText('Домен или IP'), 'vpn.example.test')
+  await user.type(screen.getByLabelText('Порт'), '51820')
+  await user.click(reissue)
+  await user.click(screen.getByRole('button', { name: 'Сохранить' }))
+  await screen.findByText('Изменения сохранены')
+  expect(calls.find((call) => call.path === '/api/admin/nodes/node-1/endpoint')?.body).toEqual({
+    host: 'vpn.example.test',
+    port: 51820,
+    reissue_keys: true,
+  })
 })
 test('requires SSH credentials only for remote cleanup and drops them when switching back', async () => {
   const user = userEvent.setup()
