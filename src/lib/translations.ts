@@ -5,7 +5,8 @@ export const english: Record<string, string> = {
   'Обновление ноды': 'Node update',
   'Запустить обновление': 'Start update',
   'Обновление ноды запущено': 'Node update started',
-  'Для старой ноды нужен однократный SSH-доступ. Ключи и настройки VPN сохранятся; затем обновления будут устанавливаться автоматически.': 'A legacy node needs SSH access once. VPN keys and settings will be preserved; subsequent updates will install automatically.',
+  'Для старой ноды нужен однократный SSH-доступ. Ключи и настройки VPN сохранятся; затем обновления будут устанавливаться автоматически.':
+    'A legacy node needs SSH access once. VPN keys and settings will be preserved; subsequent updates will install automatically.',
   Назад: 'Previous',
   Далее: 'Next',
   'Страница ': 'Page ',
@@ -246,6 +247,14 @@ export const english: Record<string, string> = {
     'The change will take effect after configuration synchronization.',
   'Состояние ноды обновлено': 'Node status updated',
   'Изменить адрес': 'Change endpoint',
+  'Изменить IP и порт': 'Change IP and port',
+  'IP и порт ноды': 'Node IP and port',
+  'Новый IP-адрес': 'New IP address',
+  'Изменение адреса и порта запущено': 'IP and port change started',
+  'Новый IP уже должен быть назначен этой машине. Панель подключится к нему по SSH и при смене VPN-порта перенастроит контейнер. Ключи сохранятся; подключение может кратко прерваться. Откройте новый UDP-порт в файрволе.':
+    'The new IP must already belong to this machine. The panel will connect to it over SSH and reconfigure the container if the VPN port changes. Keys remain the same; the connection may briefly drop. Open the new UDP port in the firewall.',
+  'Если прежний профиль содержит IP или порт, после изменения его нужно повторно импортировать. Для будущих смен IP задайте домен в публичном адресе VPN.':
+    'If an existing profile contains the old IP or port, import it again after the change. To allow future IP changes, set a domain as the public VPN endpoint.',
   'Перезапустить ': 'Restart ',
   'VPN-соединения могут прерваться. Команда выполнится после связи с агентом.':
     'VPN connections may be interrupted. The command will run when the agent connects.',

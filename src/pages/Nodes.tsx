@@ -38,7 +38,7 @@ export default function NodesPage() {
   const metrics = useResource<NodeMetrics>('/nodes/metrics', 15000)
   const [search, setSearch] = useState('')
   const [modal, setModal] = useState<{
-    mode: 'create' | 'edit' | 'endpoint' | 'remove' | 'upgrade'
+    mode: 'create' | 'edit' | 'endpoint' | 'connection' | 'remove' | 'upgrade'
     node?: Node
   } | null>(params.has('create') ? { mode: 'create' } : null)
   const [cleanup, setCleanup] = useState(false)
@@ -218,7 +218,10 @@ export default function NodesPage() {
                   </>
                 )}
               </dl>
-              {(n.status === 'installing' || n.operation_stage === 'removing' || n.operation_stage === 'upgrading') && (
+              {(n.status === 'installing' ||
+                n.operation_stage === 'removing' ||
+                n.operation_stage === 'upgrading' ||
+                n.operation_stage === 'reconfiguring') && (
                 <NodeOperation stage={n.operation_stage} />
               )}
               {n.error && <div className="notice notice-error break-all">{nodeError(n.error)}</div>}
@@ -255,7 +258,9 @@ export default function NodesPage() {
                   {t('Проверить')}
                 </Button>
                 <Button
-                  disabled={n.operation_stage === 'removing'}
+                  disabled={
+                    n.operation_stage === 'removing' || n.operation_stage === 'reconfiguring'
+                  }
                   onClick={() => setModal({ mode: 'edit', node: n })}
                 >
                   <Pencil size={15} />
@@ -281,10 +286,24 @@ export default function NodesPage() {
               </div>
               <div className="node-secondary">
                 <button onClick={() => setModal({ mode: 'endpoint', node: n })}>
-                  {t('Изменить адрес')}
+                  {t('Публичный адрес')}
+                </button>
+                <button
+                  disabled={
+                    n.status !== 'ready' ||
+                    n.operation_stage === 'reconfiguring' ||
+                    n.operation_stage === 'upgrading' ||
+                    n.operation_stage === 'removing'
+                  }
+                  onClick={() => setModal({ mode: 'connection', node: n })}
+                >
+                  {t('Изменить IP и порт')}
                 </button>
                 {n.status === 'ready' && (
-                  <button disabled={n.operation_stage === 'upgrading'} onClick={() => setModal({ mode: 'upgrade', node: n })}>
+                  <button
+                    disabled={n.operation_stage === 'upgrading'}
+                    onClick={() => setModal({ mode: 'upgrade', node: n })}
+                  >
                     {t('Обновить ноду')}
                   </button>
                 )}
@@ -306,7 +325,12 @@ export default function NodesPage() {
                 </button>
                 <button
                   className="danger-text"
-                  disabled={n.status === 'installing' || n.operation_stage === 'removing' || n.operation_stage === 'upgrading'}
+                  disabled={
+                    n.status === 'installing' ||
+                    n.operation_stage === 'removing' ||
+                    n.operation_stage === 'upgrading' ||
+                    n.operation_stage === 'reconfiguring'
+                  }
                   onClick={() => {
                     setCleanup(false)
                     setModal({ mode: 'remove', node: n })
@@ -329,9 +353,11 @@ export default function NodesPage() {
                 ? t('Удаление ноды')
                 : modal.mode === 'upgrade'
                   ? t('Обновление ноды')
-                : modal.mode === 'endpoint'
-                  ? t('Публичный адрес VPN')
-                  : t('Настройки ноды')
+                  : modal.mode === 'endpoint'
+                    ? t('Публичный адрес VPN')
+                    : modal.mode === 'connection'
+                      ? t('IP и порт ноды')
+                      : t('Настройки ноды')
           }
           onClose={() => setModal(null)}
         >
@@ -342,11 +368,11 @@ export default function NodesPage() {
                 ? t('Установить ноду')
                 : modal.mode === 'upgrade'
                   ? t('Запустить обновление')
-                : modal.mode === 'remove'
-                  ? cleanup
-                    ? t('Удалить и очистить сервер')
-                    : t('Удалить из системы')
-                  : t('Сохранить')
+                  : modal.mode === 'remove'
+                    ? cleanup
+                      ? t('Удалить и очистить сервер')
+                      : t('Удалить из системы')
+                    : t('Сохранить')
             }
             onSubmit={async (form) => {
               const value = (key: string) => String(form.get(key) || '').trim()
@@ -379,6 +405,19 @@ export default function NodesPage() {
                 })
               else if (modal.mode === 'edit')
                 await action(modal.node!, '', { name: value('name') }, 'PATCH')
+              else if (modal.mode === 'connection')
+                await action(
+                  modal.node!,
+                  '/connection',
+                  {
+                    ip: value('ip'),
+                    ssh_port: Number(value('ssh_port')),
+                    vpn_port: Number(value('vpn_port')),
+                    login: value('login'),
+                    password: String(form.get('password')),
+                  },
+                  'PUT',
+                )
               else {
                 if (!!value('host') !== !!value('port'))
                   throw new Error(t('Заполните адрес и порт вместе или очистите оба поля.'))
@@ -399,17 +438,23 @@ export default function NodesPage() {
                   ? t('Установка запущена. Состояние обновится автоматически.')
                   : modal.mode === 'upgrade'
                     ? t('Обновление ноды запущено')
-                    : modal.mode === 'remove'
-                    ? cleanup
-                      ? t('Очистка VPS запущена.')
-                      : t('Нода удалена из системы')
-                    : t('Изменения сохранены'),
+                    : modal.mode === 'connection'
+                      ? t('Изменение адреса и порта запущено')
+                      : modal.mode === 'remove'
+                        ? cleanup
+                          ? t('Очистка VPS запущена.')
+                          : t('Нода удалена из системы')
+                        : t('Изменения сохранены'),
               )
             }}
           >
             {modal.mode === 'upgrade' ? (
               <>
-                <p className="muted">{t('Для старой ноды нужен однократный SSH-доступ. Ключи и настройки VPN сохранятся; затем обновления будут устанавливаться автоматически.')}</p>
+                <p className="muted">
+                  {t(
+                    'Для старой ноды нужен однократный SSH-доступ. Ключи и настройки VPN сохранятся; затем обновления будут устанавливаться автоматически.',
+                  )}
+                </p>
                 <Field label={t('SSH-пользователь')}>
                   <input name="login" defaultValue="root" required />
                 </Field>
@@ -451,6 +496,50 @@ export default function NodesPage() {
                   </>
                 )}
               </>
+            ) : modal.mode === 'connection' ? (
+              <>
+                <p className="muted">
+                  {t(
+                    'Новый IP уже должен быть назначен этой машине. Панель подключится к нему по SSH и при смене VPN-порта перенастроит контейнер. Ключи сохранятся; подключение может кратко прерваться. Откройте новый UDP-порт в файрволе.',
+                  )}
+                </p>
+                <Field label={t('Новый IP-адрес')}>
+                  <input name="ip" required defaultValue={modal.node?.ip} />
+                </Field>
+                <div className="form-grid">
+                  <Field label={t('SSH-порт')}>
+                    <input
+                      name="ssh_port"
+                      type="number"
+                      min={1}
+                      max={65535}
+                      required
+                      defaultValue={modal.node?.ssh_port}
+                    />
+                  </Field>
+                  <Field label={t('VPN-порт')}>
+                    <input
+                      name="vpn_port"
+                      type="number"
+                      min={1}
+                      max={65535}
+                      required
+                      defaultValue={modal.node?.vpn_port}
+                    />
+                  </Field>
+                </div>
+                <Field label={t('SSH-пользователь')}>
+                  <input name="login" defaultValue="root" required />
+                </Field>
+                <Field label={t('SSH-пароль')}>
+                  <input name="password" type="password" autoComplete="off" required />
+                </Field>
+                <div className="notice">
+                  {t(
+                    'Если прежний профиль содержит IP или порт, после изменения его нужно повторно импортировать. Для будущих смен IP задайте домен в публичном адресе VPN.',
+                  )}
+                </div>
+              </>
             ) : modal.mode !== 'endpoint' ? (
               <Field label={t('Название сервера')}>
                 <input
@@ -485,6 +574,14 @@ export default function NodesPage() {
                   />
                 </Field>
               </>
+            )}
+            {modal.mode === 'edit' && (
+              <Button
+                type="button"
+                onClick={() => setModal({ mode: 'connection', node: modal.node })}
+              >
+                {t('Изменить IP и порт')}
+              </Button>
             )}
             {modal.mode === 'create' && (
               <>
@@ -559,14 +656,25 @@ function NodeOperation({ stage }: { stage?: string }) {
     { id: 'verify', name: t('Проверка VPN-интерфейса'), progress: 95 },
   ]
   const current = steps.find((step) => step.id === stage) || steps[0]
-  const label = stage === 'removing' ? t('Очистка VPS запущена.') : stage === 'upgrading' ? t('Обновление ноды запущено') : current.name
+  const label =
+    stage === 'removing'
+      ? t('Очистка VPS запущена.')
+      : stage === 'upgrading'
+        ? t('Обновление ноды запущено')
+        : stage === 'reconfiguring'
+          ? t('Изменение адреса и порта запущено')
+          : current.name
   return (
     <div className="node-operation" role="status">
       <span>{label}</span>
       <progress
         aria-label={label}
         max={100}
-        value={stage === 'removing' || stage === 'upgrading' ? undefined : current.progress}
+        value={
+          stage === 'removing' || stage === 'upgrading' || stage === 'reconfiguring'
+            ? undefined
+            : current.progress
+        }
       />
     </div>
   )
